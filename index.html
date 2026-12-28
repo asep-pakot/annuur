@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Annuur — Catatan Produk & Hasil Aplikasi AI</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome untuk Ikon -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            400: '#34d399',
+                            500: '#10b981',
+                            600: '#059669',
+                            900: '#064e3b',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+        /* Kustom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(156, 163, 175, 0.4);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(156, 163, 175, 0.7);
+        }
+        .glass-card {
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+        /* Animasi titik fokus warna */
+        @keyframes pulse-ring {
+            0% { transform: scale(0.8); opacity: 0.8; }
+            100% { transform: scale(2.4); opacity: 0; }
+        }
+        .focus-dot-ring::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 9999px;
+            background: currentColor;
+            animation: pulse-ring 1.8s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+        }
+        /* Latar gradasi ambient agar warna web lebih hidup */
+        .ambient-bg {
+            background-image:
+                radial-gradient(at 0% 0%, rgba(16, 185, 129, 0.14) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(245, 158, 11, 0.12) 0px, transparent 45%),
+                radial-gradient(at 50% 100%, rgba(14, 165, 233, 0.10) 0px, transparent 50%);
+        }
+        .dark .ambient-bg {
+            background-image:
+                radial-gradient(at 0% 0%, rgba(16, 185, 129, 0.18) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(245, 158, 11, 0.14) 0px, transparent 45%),
+                radial-gradient(at 80% 100%, rgba(14, 165, 233, 0.12) 0px, transparent 50%);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col ambient-bg">
+
+    <!-- Navbar -->
+    <header class="sticky top-0 z-40 w-full border-b border-slate-200 dark:border-slate-800/80 bg-white/80 dark:bg-slate-950/80 glass-card">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+            <!-- Brand / Logo -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white shadow-lg shadow-emerald-500/20">
+                    <i class="fa-solid fa-sparkles text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg leading-tight tracking-tight">Annuur</h1>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">asep-pakot.github.io/annuur</p>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <a href="https://asnuris.my.id" target="_blank" rel="noopener noreferrer" class="hidden md:inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 text-amber-600 dark:text-amber-400 text-xs font-semibold transition">
+                    <span class="relative flex h-2.5 w-2.5">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-amber-500"></span>
+                    </span>
+                    asnuris.my.id
+                <button onclick="openAddModal()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 text-white text-sm font-medium transition shadow-md shadow-emerald-600/25 active:scale-95">
+                    <i class="fa-solid fa-plus"></i>
+                    <span class="hidden sm:inline">Tambah Catatan</span>
+                </button>
+                <button onclick="openJsonModal()" title="Kelola Penyimpanan JSON" class="inline-flex items-center gap-2 px-3 py-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-xs sm:text-sm font-medium transition active:scale-95">
+                    <i class="fa-solid fa-database"></i>
+                    <span class="hidden sm:inline">JSON</span>
+                </button>
+                <button onclick="toggleTheme()" title="Ganti Tema" class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition active:scale-95">
+                    <i id="theme-icon" class="fa-solid fa-sun"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+        <!-- Personal Branding & Fokus Utama ke asnuris.my.id -->
+        <section class="mb-10">
+            <a href="https://asnuris.my.id" target="_blank" rel="noopener noreferrer" class="group block relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-slate-900 to-emerald-950 border border-slate-800 hover:border-amber-500/50 p-6 sm:p-8 shadow-xl transition-all duration-300">
+                <!-- Dekorasi Cahaya Fokus -->
+                <div class="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full bg-amber-500/15 blur-3xl group-hover:bg-amber-500/25 transition-all duration-500"></div>
+                <div class="pointer-events-none absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-emerald-500/15 blur-3xl"></div>
+
+                <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                    <!-- Profil Singkat -->
+                    <div class="flex flex-col sm:flex-row sm:items-center gap-5">
+                        <div class="relative shrink-0 w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white text-2xl sm:text-3xl font-extrabold shadow-lg shadow-emerald-500/25">
+                            AN
+                            <!-- Titik fokus kecil di sudut avatar -->
+                            <span class="absolute -top-1.5 -right-1.5 flex h-5 w-5">
+                                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
+                                <span class="relative inline-flex rounded-full h-5 w-5 bg-amber-500 border-2 border-slate-900"></span>
+                            </span>
+                        </div>
+                        <div>
+                            <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-amber-400 tracking-wide uppercase mb-2">
+                                Personal Branding Hub
+                            </div>
+                            <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+                                Annuur <span class="text-slate-400 font-normal">|</span> <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-amber-400 to-emerald-400">Asnuris</span>
+                            </h2>
+                            <p class="text-slate-300 text-sm sm:text-base mt-1.5 max-w-xl leading-relaxed">
+                                Profil lengkap, portofolio, layanan, dan pusat informasi personal branding dapat dilihat langsung melalui website utama saya.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Titik Fokus Warna Utama menuju asnuris.my.id -->
+                    <div class="shrink-0 flex items-center gap-4 px-5 py-3.5 rounded-2xl bg-white/5 group-hover:bg-amber-500/10 border border-white/10 group-hover:border-amber-400/50 transition-all duration-300">
+                        <div class="relative flex h-6 w-6 items-center justify-center text-amber-400 focus-dot-ring">
+                            <span class="relative inline-flex rounded-full h-4 w-4 bg-amber-400 shadow-[0_0_20px_rgba(251,191,36,0.9)]"></span>
+                        </div>
+                        <div class="text-left">
+                            <div class="text-[11px] text-slate-400 font-medium leading-none mb-1">Kunjungi Link Utama</div>
+                            <div class="text-base sm:text-lg font-bold text-white group-hover:text-amber-300 transition-colors flex items-center gap-2">
+                                asnuris.my.id
+                                <i class="fa-solid fa-arrow-up-right-from-square text-xs text-amber-400 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </a>
+        </section>
+
+        <!-- Hero Section -->
+        <section class="mb-10 text-center sm:text-left flex flex-col sm:flex-row sm:items-end justify-between gap-6">
+            <div class="max-w-2xl">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 mb-4">
+                    <i class="fa-brands fa-github"></i> GitHub Pages Repository
+                </span>
+                <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight mb-3">
+                    Catatan Produk & <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-500 to-teal-400">Hasil Aplikasi AI</span>
+                </h2>
+                <p class="text-slate-600 dark:text-slate-400 text-sm sm:text-base leading-relaxed">
+                    Kumpulan dokumentasi, eksperimen, prompt terbaik, serta katalog produk digital yang dibangun menggunakan bantuan kecerdasan buatan.
+                </p>
+            </div>
+            
+            <!-- Statistik Singkat -->
+            <div class="flex items-center justify-center sm:justify-end gap-4 shrink-0">
+                <div class="px-5 py-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm text-center">
+                    <div id="stat-total" class="text-2xl font-bold text-emerald-600 dark:text-emerald-400">0</div>
+                    <div class="text-xs text-slate-500 dark:text-slate-400 font-medium">Total Catatan</div>
+                </div>
+                <div class="px-5 py-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm text-center">
+                    <div id="stat-ai" class="text-2xl font-bold text-sky-600 dark:text-sky-400">0</div>
+                    <div class="text-xs text-slate-500 dark:text-slate-400 font-medium">Aplikasi AI</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Search & Filter Bar -->
+        <section class="mb-8 flex flex-col md:flex-row gap-4 items-stretch md:items-center justify-between">
+            <!-- Pencarian -->
+            <div class="relative flex-1 max-w-md">
+                <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                <input 
+                    type="text" 
+                    id="searchInput" 
+                    oninput="renderCards()" 
+                    placeholder="Cari catatan, produk, atau tag..." 
+                    class="w-full pl-11 pr-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/50 transition"
+                >
+            </div>
+
+            <!-- Filter Kategori -->
+            <div id="filterContainer" class="flex items-center gap-2 overflow-x-auto pb-2 md:pb-0 no-scrollbar">
+                <button onclick="setCategory('Semua')" data-cat="Semua" class="cat-btn active px-4 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition bg-gradient-to-r from-emerald-600 to-teal-500 text-white shadow-sm shadow-emerald-500/25">Semua</button>
+                <button onclick="setCategory('Aplikasi AI')" data-cat="Aplikasi AI" class="cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-emerald-500">Aplikasi AI</button>
+                <button onclick="setCategory('Produk Digital')" data-cat="Produk Digital" class="cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-emerald-500">Produk Digital</button>
+                <button onclick="setCategory('Prompt & Riset')" data-cat="Prompt & Riset" class="cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-emerald-500">Prompt & Riset</button>
+                <button onclick="setCategory('Catatan Umum')" data-cat="Catatan Umum" class="cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-emerald-500">Catatan Umum</button>
+            </div>
+        </section>
+
+        <!-- Grid Kartu Catatan -->
+        <section id="cardsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- Kartu akan dirender melalui JavaScript -->
+        </section>
+
+        <!-- Empty State -->
+        <div id="emptyState" class="hidden py-20 text-center">
+            <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-slate-100 dark:bg-slate-900 flex items-center justify-center text-slate-400 text-2xl">
+                <i class="fa-regular fa-folder-open"></i>
+            </div>
+            <h3 class="text-lg font-semibold mb-1">Tidak ada catatan ditemukan</h3>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mb-6">Coba gunakan kata kunci lain atau tambahkan catatan baru.</p>
+            <button onclick="resetFilter()" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-sm font-medium hover:bg-slate-300 dark:hover:bg-slate-700 transition">Reset Filter</button>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-200 dark:border-slate-800/80 py-6 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+            <p>&copy; <span id="year"></span> <strong>Annuur</strong>. Dikelola di GitHub Pages.</p>
+            <div class="flex items-center gap-4">
+                <a href="https://asep-pakot.github.io/annuur/" target="_blank" class="hover:text-emerald-500 transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-globe"></i> Live Site
+                </a>
+                <a href="https://github.com/asep-pakot/annuur" target="_blank" class="hover:text-emerald-500 transition flex items-center gap-1.5">
+                    <i class="fa-brands fa-github"></i> Repository
+                </a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Modal Detail Catatan -->
+    <div id="detailModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden animate-[fadeIn_0.2s_ease-out]">
+            <div class="p-6 border-b border-slate-200 dark:border-slate-800 flex items-start justify-between gap-4">
+                <div>
+                    <div class="flex items-center gap-2 mb-2">
+                        <span id="modalCategory" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"></span>
+                        <span id="modalDate" class="text-xs text-slate-500 dark:text-slate-400"></span>
+                    </div>
+                    <h3 id="modalTitle" class="text-xl font-bold leading-snug"></h3>
+                </div>
+                <button onclick="closeDetailModal()" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <div class="p-6 overflow-y-auto space-y-5 flex-1">
+                <div>
+                    <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Deskripsi & Catatan Lengkap</h4>
+                    <div id="modalContent" class="text-sm sm:text-base text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-line"></div>
+                </div>
+                <div id="modalTagsContainer" class="flex flex-wrap gap-2 pt-2"></div>
+            </div>
+            <div class="p-4 sm:p-5 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50 flex items-center justify-between gap-3">
+                <button id="modalDeleteBtn" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium text-rose-600 hover:bg-rose-500/10 transition flex items-center gap-2">
+                    <i class="fa-regular fa-trash-can"></i> Hapus
+                </button>
+                <div class="flex items-center gap-2">
+                    <a id="modalLink" href="#" target="_blank" class="hidden px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-medium transition flex items-center gap-2">
+                        <i class="fa-solid fa-arrow-up-right-from-square"></i> Buka Tautan
+                    </a>
+                    <button onclick="closeDetailModal()" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-xs sm:text-sm font-medium transition">Tutup</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Tambah Catatan -->
+    <div id="addModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden">
+            <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                <h3 class="text-lg font-bold">Tambah Catatan / Produk Baru</h3>
+                <button onclick="closeAddModal()" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form id="noteForm" onsubmit="saveNewNote(event)" class="p-5 space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5">Judul Produk / Aplikasi *</label>
+                    <input type="text" id="inputTitle" required placeholder="Contoh: Generator Prompt Gemini" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/50">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5">Kategori *</label>
+    <!-- Modal Kelola Penyimpanan JSON -->
+    <div id="jsonModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-3xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+            <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center">
+                        <i class="fa-solid fa-database"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold leading-tight">Penyimpanan Data JSON</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Lihat, edit, salin, atau unduh seluruh data produk & tulisan dalam format JSON</p>
+                    </div>
+                </div>
+                <button onclick="closeJsonModal()" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 transition">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <div class="p-5 flex-1 overflow-y-auto space-y-3">
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="copyJSONData()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition flex items-center gap-1.5">
+                        <i class="fa-regular fa-copy"></i> Salin JSON
+                    </button>
+                    <button onclick="downloadJSONFile()" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-download"></i> Unduh data.json
+                    </button>
+                    <label class="cursor-pointer px-3.5 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-600 dark:text-amber-400 border border-amber-500/30 text-xs font-semibold transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-upload"></i> Impor JSON
+                        <input type="file" accept=".json,application/json" onchange="importJSONFile(event)" class="hidden">
+                    </label>
+                    <button onclick="resetToDefaultNotes()" class="ml-auto px-3 py-2 rounded-xl text-rose-500 hover:bg-rose-500/10 text-xs font-semibold transition">
+                        Reset Bawaan
+                    </button>
+                </div>
+                <textarea id="jsonEditor" rows="14" spellcheck="false" class="w-full p-4 rounded-xl bg-slate-950 text-emerald-300 font-mono text-xs leading-relaxed border border-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/50"></textarea>
+            </div>
+            <div class="p-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 flex items-center justify-end gap-2">
+                <button onclick="closeJsonModal()" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs sm:text-sm font-medium hover:bg-slate-300 dark:hover:bg-slate-700 transition">Tutup</button>
+                <button onclick="saveJSONFromEditor()" class="px-5 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 text-white text-xs sm:text-sm font-semibold transition shadow-sm">Terapkan Perubahan JSON</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-4 py-3 rounded-xl shadow-xl text-sm font-medium flex items-center gap-2.5">
+            <i id="toastIcon" class="fa-solid fa-circle-check text-emerald-400 dark:text-emerald-600"></i>
+            <span id="toastMessage">Berhasil!</span>
+        </div>
+    </div>
+
+    <script>
+        // Data bawaan (Default Data) yang akan langsung tampil saat dibuka pertama kali di GitHub Pages
+        // Anda bisa mengedit array ini langsung di GitHub atau menambahkannya via UI lalu klik ikon kode (<>) untuk menyalin JSON terbaru
+        const DEFAULT_NOTES = [
+            {
+                id: 1,
+                title: "Web Katalog Annuur",
+                category: "Aplikasi AI",
+                status: "Selesai",
+                date: "2026-12-28",
+                summary: "Portal dokumentasi dan katalog catatan produk serta eksperimen AI di GitHub Pages.",
+                content: "Website ini dibuat menggunakan HTML, Tailwind CSS, dan JavaScript murni dalam satu file (Single File) agar ringan dan mudah di-deploy ke GitHub Pages di https://asep-pakot.github.io/annuur/.\n\nFitur utama:\n- Mode Gelap / Terang\n- Filter kategori dan pencarian real-time\n- Tambah & hapus catatan (tersimpan di LocalStorage)\n- Ekspor data ke format JSON untuk backup ke GitHub.",
+                link: "https://asep-pakot.github.io/annuur/",
+                tags: ["github-pages", "tailwind", "katalog"]
+            },
+            {
+                id: 2,
+                title: "Asisten Konten & Deskripsi Produk",
+                category: "Prompt & Riset",
+                status: "Selesai",
+                date: "2026-12-25",
+                summary: "Kumpulan template prompt AI untuk membuat deskripsi produk yang menarik dan SEO-friendly.",
+                content: "Struktur Prompt:\n\"Bertindaklah sebagai copywriter profesional. Buatkan deskripsi produk yang persuasif untuk [NAMA PRODUK] dengan target audiens [AUDIENS]. Sertakan 3 keunggulan utama dalam bentuk poin, nada bahasa ramah, dan diakhiri dengan ajakan bertindak (CTA).\"",
+                link: "",
+                tags: ["prompt", "copywriting", "seo"]
+            },
+            {
+                id: 3,
+                title: "Katalog Produk Digital UMKM",
+                category: "Produk Digital",
+                status: "Eksperimen",
+                date: "2026-12-20",
+                summary: "Daftar aset digital, template, dan panduan praktis siap pakai untuk pengembangan usaha.",
+                content: "Berisi daftar ide produk digital yang sedang dikembangkan:\n1. Template pembukuan sederhana (Spreadsheet)\n2. E-book panduan pemanfaatan AI untuk harian\n3. Koleksi desain poster promosi siap edit.\n\nCatatan: Update tautan pembelian setelah halaman checkout selesai dibuat.",
+                link: "",
+                tags: ["produk", "digital", "umkm"]
+            }
+        ];
+
+        const STORAGE_KEY = 'annuur_notes_data_v1';
+        let notes = [];
+        let currentCategory = 'Semua';
+
+        // Inisialisasi Aplikasi
+        window.onload = function () {
+            document.getElementById('year').textContent = new Date().getFullYear();
+            initTheme();
+            loadNotes();
+            renderCards();
+        };
+
+        // Muat data dari LocalStorage atau gunakan DEFAULT_NOTES
+        function loadNotes() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    notes = JSON.parse(saved);
+                } else {
+                    notes = [...DEFAULT_NOTES];
+                    saveToStorage();
+                }
+            } catch (e) {
+                notes = [...DEFAULT_NOTES];
+            }
+        }
+
+        function saveToStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(notes));
+            } catch (e) {
+                console.error("Gagal menyimpan ke localStorage:", e);
+            }
+        }
+
+        // Manajemen Tema (Dark / Light)
+        function initTheme() {
+            const isDark = localStorage.getItem('annuur_theme') !== 'light';
+            if (isDark) {
+                document.documentElement.classList.add('dark');
+                document.getElementById('theme-icon').className = 'fa-solid fa-sun';
+            } else {
+                document.documentElement.classList.remove('dark');
+                document.getElementById('theme-icon').className = 'fa-solid fa-moon';
+            }
+        }
+
+        function toggleTheme() {
+            const html = document.documentElement;
+            const icon = document.getElementById('theme-icon');
+            if (html.classList.contains('dark')) {
+                html.classList.remove('dark');
+                localStorage.setItem('annuur_theme', 'light');
+                icon.className = 'fa-solid fa-moon';
+            } else {
+                html.classList.add('dark');
+                localStorage.setItem('annuur_theme', 'dark');
+                icon.className = 'fa-solid fa-sun';
+            }
+        }
+
+        // Filter Kategori
+        function setCategory(cat) {
+            currentCategory = cat;
+            document.querySelectorAll('.cat-btn').forEach(btn => {
+                if (btn.dataset.cat === cat) {
+                    btn.className = 'cat-btn active px-4 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition bg-gradient-to-r from-emerald-600 to-teal-500 text-white shadow-sm shadow-emerald-500/25';
+                } else {
+                    btn.className = 'cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-emerald-500';
+                }
+            });
+            renderCards();
+        }
+
+        function resetFilter() {
+            document.getElementById('searchInput').value = '';
+            setCategory('Semua');
+        }
+
+        // Render Daftar Kartu
+        function renderCards() {
+            const grid = document.getElementById('cardsGrid');
+            const emptyState = document.getElementById('emptyState');
+            const query = document.getElementById('searchInput').value.toLowerCase().trim();
+
+            // Update statistik
+            document.getElementById('stat-total').textContent = notes.length;
+            document.getElementById('stat-ai').textContent = notes.filter(n => n.category === 'Aplikasi AI').length;
+
+            const filtered = notes.filter(item => {
+                const matchCat = currentCategory === 'Semua' || item.category === currentCategory;
+                const matchQuery = !query || 
+                    item.title.toLowerCase().includes(query) ||
+                    item.summary.toLowerCase().includes(query) ||
+                    item.content.toLowerCase().includes(query) ||
+                    (item.tags && item.tags.some(t => t.toLowerCase().includes(query)));
+                return matchCat && matchQuery;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            grid.innerHTML = filtered.map(note => {
+                const statusColor = note.status === 'Selesai' 
+                    ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400' 
+                    : note.status === 'Eksperimen' 
+                        ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400'
+                        : 'bg-slate-500/10 text-slate-600 dark:text-slate-400';
+
+                const tagsHtml = (note.tags || []).slice(0, 3).map(tag => 
+                    `<span class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 text-[11px] font-medium">#${escapeHtml(tag)}</span>`
+                ).join('');
+
+                return `
+                    <article onclick="openDetailModal(${note.id})" class="group cursor-pointer flex flex-col justify-between p-5 rounded-2xl bg-white/90 dark:bg-slate-900/80 glass-card border border-slate-200/80 dark:border-slate-800 hover:border-emerald-500/60 dark:hover:border-emerald-400/60 shadow-sm hover:shadow-xl hover:shadow-emerald-500/10 hover:-translate-y-0.5 transition-all duration-200">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-3">
+                                <span class="px-2.5 py-0.5 rounded-lg bg-emerald-500/10 text-xs font-semibold text-emerald-600 dark:text-emerald-400">${escapeHtml(note.category)}</span>
+                                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${statusColor}">${escapeHtml(note.status || 'Selesai')}</span>
+                            </div>
+                            <h3 class="text-lg font-bold mb-2 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors line-clamp-1">${escapeHtml(note.title)}</h3>
+                            <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed line-clamp-2 mb-3">${escapeHtml(note.summary)}</p>
+                            <div class="p-3 rounded-xl bg-slate-100/80 dark:bg-slate-950/60 border border-slate-200/60 dark:border-slate-800/80 text-xs text-slate-600 dark:text-slate-400 line-clamp-3 whitespace-pre-line mb-4">${escapeHtml(note.content)}</div>
+                        </div>
+                        <div class="pt-3.5 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-2">
+                            <div class="flex flex-wrap gap-1.5">${tagsHtml}</div>
+                            <span class="text-[11px] text-slate-400 shrink-0">${escapeHtml(note.date || '')}</span>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        // Modal Detail
+        function openDetailModal(id) {
+            const note = notes.find(n => n.id === id);
+            if (!note) return;
+
+            document.getElementById('modalCategory').textContent = note.category;
+            document.getElementById('modalDate').textContent = note.date || '';
+            document.getElementById('modalTitle').textContent = note.title;
+            document.getElementById('modalContent').textContent = note.content;
+
+            const tagsContainer = document.getElementById('modalTagsContainer');
+            tagsContainer.innerHTML = (note.tags || []).map(tag => 
+                `<span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-medium">#${escapeHtml(tag)}</span>`
+            ).join('');
+
+            const linkBtn = document.getElementById('modalLink');
+            if (note.link) {
+                linkBtn.href = note.link;
+                linkBtn.classList.remove('hidden');
+            } else {
+                linkBtn.classList.add('hidden');
+            }
+
+            const deleteBtn = document.getElementById('modalDeleteBtn');
+            deleteBtn.onclick = function() {
+                deleteNote(note.id);
+            };
+
+            const modal = document.getElementById('detailModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeDetailModal() {
+            const modal = document.getElementById('detailModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // Modal Tambah Catatan
+        function openAddModal() {
+            const modal = document.getElementById('addModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeAddModal() {
+            const modal = document.getElementById('addModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.getElementById('noteForm').reset();
+        }
+
+        function saveNewNote(e) {
+            e.preventDefault();
+            const title = document.getElementById('inputTitle').value.trim();
+            const category = document.getElementById('inputCategory').value;
+            const status = document.getElementById('inputStatus').value;
+            const summary = document.getElementById('inputSummary').value.trim();
+            const content = document.getElementById('inputContent').value.trim();
+            const link = document.getElementById('inputLink').value.trim();
+            const tagsRaw = document.getElementById('inputTags').value;
+            const tags = tagsRaw ? tagsRaw.split(',').map(t => t.trim().toLowerCase()).filter(Boolean) : [];
+
+            const today = new Date().toISOString().split('T')[0];
+            const newNote = {
+                id: Date.now(),
+                title,
+                category,
+                status,
+                date: today,
+                summary,
+                content,
+                link,
+                tags
+            };
+
+            notes.unshift(newNote);
+            saveToStorage();
+            renderCards();
+            closeAddModal();
+            showToast('Catatan baru berhasil ditambahkan!');
+        }
+
+        function deleteNote(id) {
+            notes = notes.filter(n => n.id !== id);
+            saveToStorage();
+            renderCards();
+            closeDetailModal();
+            showToast('Catatan telah dihapus.');
+        }
+
+        // Salin Data JSON untuk update di GitHub
+        function copyJSONData() {
+            const jsonText = JSON.stringify(notes, null, 4);
+            const textarea = document.createElement('textarea');
+            textarea.value = jsonText;
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast('Data JSON disalin! Siap ditempel ke file index.html di GitHub.');
+            } catch (err) {
+                showToast('Gagal menyalin data.');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        // Kelola Modal Penyimpanan JSON
+        function openJsonModal() {
+            document.getElementById('jsonEditor').value = JSON.stringify(notes, null, 4);
+            const modal = document.getElementById('jsonModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeJsonModal() {
+            const modal = document.getElementById('jsonModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function saveJSONFromEditor() {
+            try {
+                const parsed = JSON.parse(document.getElementById('jsonEditor').value);
+                if (!Array.isArray(parsed)) {
+                    showToast('Format JSON harus berupa array [...].');
+                    return;
+                }
+                notes = parsed;
+                saveToStorage();
+                renderCards();
+                closeJsonModal();
+                showToast('Data JSON berhasil diterapkan & disimpan!');
+            } catch (e) {
+                showToast('Format JSON tidak valid. Periksa tanda koma atau kutip.');
+            }
+        }
+
+        function downloadJSONFile() {
+            const blob = new Blob([JSON.stringify(notes, null, 4)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'annuur-data.json';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('File annuur-data.json berhasil diunduh.');
+        }
+
+        function importJSONFile(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (!Array.isArray(parsed)) {
+                        showToast('File JSON harus berisi array catatan.');
+                        return;
+                    }
+                    document.getElementById('jsonEditor').value = JSON.stringify(parsed, null, 4);
+                    notes = parsed;
+                    saveToStorage();
+                    renderCards();
+                    showToast('File JSON berhasil diimpor!');
+                } catch (err) {
+                    showToast('Gagal membaca file JSON.');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        function resetToDefaultNotes() {
+            notes = [...DEFAULT_NOTES];
+            saveToStorage();
+            renderCards();
+            document.getElementById('jsonEditor').value = JSON.stringify(notes, null, 4);
+            showToast('Data dikembalikan ke bawaan awal.');
+        }
+
+        // Toast Notification
+        let toastTimeout;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMessage').textContent = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        // Keamanan XSS sederhana
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>
